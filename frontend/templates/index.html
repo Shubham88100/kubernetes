@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fendry</title>
+</head>
+
+<body>
+    <p>Hey this is Fendry</p>
+    {% for name in data %}
+        <p>{{name}}</p>
+    {% endfor %}
+    #ENVIRONMENT VARIABLES
+    {% for key,value in env.items() %}
+    <p>{{key}}: {{value}}</p>
+    {% endfor %}
+</body>
+<style>
+    body {
+        background-color: bisque;
+        color: chocolate;
+    }
+</style>
+
+</html>

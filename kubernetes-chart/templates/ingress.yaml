@@ -1,0 +1,38 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kubernetes
+  labels:
+    name: kubernetes
+spec:
+  rules:
+  - host: app.balaji.ml
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: kubernetes-frontend
+            port: 
+              number: 80
+  - host: backend.balaji.ml
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: kubernetes-backend
+            port: 
+              number: 80
+  - host: express.balaji.ml
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: mongo-express
+            port: 
+              number: 80                        

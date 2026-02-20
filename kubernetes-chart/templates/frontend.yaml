@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubernetes-frontend
+  labels:
+    fruit: {{ .Values.num }}
+spec:
+  selector:
+    matchLabels:
+      app: kubernetes-frontend
+  template:
+    metadata:
+      labels:
+        app: kubernetes-frontend
+    spec:
+      containers:
+      - name: kubernetes-frontend
+        image: docker.io/shubhamulhalkar/kubernetes-frontend
+        ports:
+        - containerPort: 9000
+        env:
+        - name: BACKEND_URL
+          value: http://kubernetes-backend.default.svc.cluster.local
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubernetes-frontend
+spec:
+  selector:
+    app: kubernetes-frontend
+  ports:
+  - port: 80
+    targetPort: 9000  
+        

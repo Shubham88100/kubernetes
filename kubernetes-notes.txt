@@ -1,0 +1,212 @@
+K8s - Kubernetes - container orchestration tool which is used to deploy , manages , update ,scale, rollback , health checks,
+logs ,Secure , load balance containers
+
+Main k8s Components:
+1.Node - VM or physical machine
+2.Pod - Container
+3.Deloyment - Pod Template
+4.Stateful Set - Pod Template but it is Persistent
+5.Service - load balance
+6.Ingress - Routing
+7.ConfigMap - Configuration
+8.Secret - Secret Configuration
+9.Persistent Volume - Storage
+10.Persistent Volume Claim - Storage
+
+11.Replication Contoller
+12.Storage Classes
+13.Daemonset
+
+K8s Architecture :
+1.Master Node
+a.API server - It is responsible for handling external connections to our server/cluster , it provides endpoints to developer/administrator to manage
+cluster (Information) 
+b.Contoller Manager - It communicates to worker node through kubelet & kube-proxy (Where to create)
+c.etcd - It is cluster brain , it stores all data about cluster
+d.Scheduler - It takes request from API & talks to controller manager (What to create)
+
+2.Worker Node
+a.Kubelet - It connects our container runtime ie docker to node infrastructure / worker node ie assign CPU , memory to container
+b.Kube-Proxy - it handles or provides network level things ie load balancer,IP , Port , DNS to container runtime ie docker
+c.Container Runtime - Allows us to create a container ie docker
+
+NOTE : Before installing minikube you should have docker intsalled on your machine
+Minikube : It is a tool which allows you to create kubernetes cluster locally it requires more memory & CPU utilization
+
+Kind : it is similar to Minikube with two less features , one is ingress & other is dashboard it is light weight
+
+Kubectl - It is a command line tool for controlling kubernetes clusters
+kubectx is a tool to switch between contexts (clusters) on kubectl faster.
+kubens is a tool to switch between Kubernetes namespaces (and configure them for kubectl) easily.
+
+Install this kubens & kubectx through https://github.com/ahmetb/kubectx execute command provided under manual installation linux
+
+Installing minikube : On browser search for minikube installation for linux run commands provided on https://minikube.sigs.k8s.io/ & minikube will get installed
+
+Starting minikube command
+minikube start
+
+To create cluster 
+minikube start --nodes 2 -p tutedude
+
+To check if your kubectl connected to your kubernetes cluster
+kubectl get all
+
+To check minikube version : minikube version
+
+To install kubectl : go on browser & search for kubectl installation for linux execute commands https://kubernetes.io/ & check version command :
+kubectl version --client
+
+
+To install kind : navigate to site https://kind.sigs.k8s.io/ execute commands provided on site & check kind --version
+
+To check status of cluster : minikube status
+
+Minikube dashboard if ubuntu on vm & you using gitbash on windows connect to ubuntu through ssh & when you are OS linux directly run minikube dashboard command 
+& dasboard gets open automatically
+minikube dashboard --url
+you will get url
+open new gitbash terminal do  ssh -L 8001:127.0.0.1:33077 vboxuser@192.168.0.106 & hit http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/http:kubernetes-dashboard:/proxy/
+on browser kubernetes dasboard opens 
+
+To check namespaces of kubernetes : kubens
+default
+kube-system
+kube-public
+kube-node-lease
+kubernetes-dasboard
+
+k8s yaml configuration file
+3 parts of a kubernetes config file (metadata , specification, status)
+
+
+To apply our configuration file on dashboard
+kubectl apply -f deployment.yaml
+
+To create namespaces
+kubectl create ns fendry - it will create namespaces fendry on dashboard as per our configuration in deployment.yaml file in our case
+
+To add namespace on command line itself
+kubectl apply -f deployment.yaml -n fendry
+
+vboxuser@Ubuntu:~/Desktop/kubernetes/fendry/k8s$ kubectl apply -f service.yaml
+service/fendry created
+vboxuser@Ubuntu:~/Desktop/kubernetes/fendry/k8s$ kubectl port-forward svc/fendry 5000 -- this not works in our case because our ubuntu is on VM
+Forwarding from 127.0.0.1:5000 -> 8000
+Forwarding from [::1]:5000 -> 8000
+^Cvboxuser@Ubuntu:~/Desktop/kubernetes/fendry/k8s$ kubectl port-forward --address 0.0.0.0 svc/fendry 5000 - do this
+Forwarding from 0.0.0.0:5000 -> 8000
+Handling connection for 5000
+Handling connection for 5000
+
+We have deployed our flask application on kubernetes dashboard
+1.Create flask application app.py & template index.html file
+2.Created docker file , build it , run it also pushed our app on docker hub
+3.created kubernetes deployment & service configuration file & deployed our app on kubernetes through this using above k8s commands.
+
+Created environment variable for name tree & value banyan redeployed ie kubectl apply -f deployment.yaml & checked on browser by hitting url
+Also added one more env variable name PORT & value "3000" & changed targetport values to 3000 in service.yaml & container port to 3000 in deployment
+.yaml file apply it & run kubectl port-forward --address 0.0.0.0 svc/fendry 5000 & checked it by hitting URL 192.168.0.106:5000
+
+Kubectl commands:
+kubectl get all - to get pods,services,deployment,replicaset
+kubectl get nodes
+kubectl get pods
+kubectl get deployments
+kubectl get services
+
+pods = po
+service = svc
+deployment = deploy
+namespace = ns
+configmaps =com
+secrets = secret
+persistentvolume = pv
+persistentvolumeclaim = pvc
+
+kubectl describe svc/fendry
+
+Layers of abstraction : client --> service ---> deployment (collection of pods)
+
+kubectl edit deploy/fendry - to edit deployment.yaml on client
+
+kubectl apply -f k8s/ - To re apply existing changes
+
+Debugging to check logs through dashboard & kubectl : 
+dashboard : go to pod name on right hand side you will see option view logs 
+kubectl : kubectl logs <pod_name>
+
+To delete pods : kubectl delete pod/<pod_name> - but it will re deploy new pod with different name this is great feature of k8s it will autofix it
+but if you delete deployment (kubectl delete deployment/fendry)(ie kubectl delete resource/resource_name) itself then it will not re deploy but it is easy to re deploy deleted deployment if 
+you have configuration file.
+
+to deploy again : kubectl apply -f k8s/
+
+Frontend is connected to backend using backend_url (192.168.0.106:8000)-->backend is connected to DB by port 27017 & mongo express connected 
+to our mongodb through 8081
+
+
+K8s Ingress : Instead of creating multiple loadbalancers , Ingress allows us to route to multiple services through one external IP.
+
+First we create a ingress.yaml file for Frontend,backend,express service , do kubectl apply -f k8s/ & on googlecloud under services & ingress we will
+see our ingress created use IP address shown over their in cloudflare to add dns under name "*" ie single IP route to different services ie Frontend
+backend etc so this is all about k8s ingress we do not done practical for this as we don't have googlecloud account as well as cloudflare
+
+As we seen before using persitent volume & persistentvolumeclaim when we rollout & restart the deployment mongo.yaml the previously added data
+is getting deleted & after using persistentvolume & persistentvolumeclaim in our mongo.yaml file then after kubectl rollout restart deploy/mongo 
+our previously added data persist this is because persistentvolume connected to Storageclass which stores the all data storage class(100) --> persistentvolume
+(80)-->persistentvolumeclaim(40)-->deployment this is all we have seen under k8s persistentvolume
+
+k8s Services are basically which allows you to access your deployments 
+types of services: Cluster IP service , loadbalancers IP service, service communication , headless service , NodePort service
+
+Helm packager manager like npm , pip 
+
+To install helm go to helm.sh site under installing you will get commands for application
+copy & run that on cli
+sudo apt-get install curl gpg apt-transport-https --yes
+curl -fsSL https://packages.buildkite.com/helm-linux/helm-debian/gpgkey | gpg --dearmor | sudo tee /usr/share/keyrings/helm.gpg > /dev/null
+echo "deb [signed-by=/usr/share/keyrings/helm.gpg] https://packages.buildkite.com/helm-linux/helm-debian/any/ any main" | sudo tee /etc/apt/sources.list.d/helm-stable-debian.list
+sudo apt-get update
+sudo apt-get install helm
+
+to check version -- helm version you will see v3
+
+to create chart -- helm create kubernetes-chart in our case 
+
+cut paste backend , Frontend , ingress , mongo , mongo-express yaml files under templates in kubernetes-chart and deleted automatically existing files 
+
+kubectl create ns k8s-helm
+
+kubens k8s-helm - to switch to k8s-helm namespace 
+
+helm create helm-app kubernetes-chart  if you open gcp & select namespace k8s-helm in our case you will see all this deployments & services under it
+this is helm packaging
+
+Now helm templating
+helm template kubernetes-chart - is used to see if our added changes in yaml file backend frontend added label are visible properly or not
+
+to view chart -- helm list
+
+helm upgrade helm-app kubernetes-chart - to upgrade the changes in helm
+
+artifact hub : It like docker hub (https://artifacthub.io/) goto this site search for mysql run commands over their for installation
+
+helm repo add my-repo https://charts.bitnami.com/bitnami
+helm install mysql my-repo/mysql 
+
+After that goto gcp under workloads you will see mysql added 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
