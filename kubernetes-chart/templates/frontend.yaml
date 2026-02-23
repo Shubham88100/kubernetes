@@ -8,6 +8,7 @@ spec:
   selector:
     matchLabels:
       app: kubernetes-frontend
+  replicas: 5    
   template:
     metadata:
       labels:
